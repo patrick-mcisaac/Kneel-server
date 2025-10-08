@@ -138,6 +138,7 @@ def get_single_order(pk):
 
 
 def create_order(order_data):
+    """add a new order"""
 
     with sqlite3.connect("./kneeldiamonds.sqlite3") as conn:
         db_cursor = conn.cursor()
@@ -152,3 +153,20 @@ def create_order(order_data):
         rows_added = db_cursor.rowcount
 
     return True if rows_added > 0 else False
+
+
+def delete_order(pk):
+    """delete an order"""
+
+    with sqlite3.connect("./kneeldiamonds.sqlite3") as conn:
+        db_cursor = conn.cursor()
+
+        db_cursor.execute(
+            """ DELETE FROM Orders
+                          Where id = ?  """,
+            (pk,),
+        )
+
+        rows_deleted = db_cursor.rowcount
+
+    return True if rows_deleted > 0 else False

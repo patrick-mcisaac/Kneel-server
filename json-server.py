@@ -1,7 +1,7 @@
 """Module to handle requests"""
 
 from http.server import HTTPServer
-from views import get_all_orders, get_single_order, create_order
+from views import get_all_orders, get_single_order, create_order, delete_order
 from nss_handler import status, HandleRequests
 import json
 
@@ -35,6 +35,15 @@ class JSONServer(HandleRequests):
             successfully_added = create_order(request_body)
             if successfully_added:
                 return self.response("", status.HTTP_201_SUCCESS_CREATED.value)
+
+    def do_DELETE(self):
+        """Handle delete requests"""
+        url = self.parse_url(self.path)
+
+        if url["requested_resource"] == "orders":
+            successfully_deleted = delete_order(url["pk"])
+            if successfully_deleted:
+                return self.response("", status.HTTP_200_SUCCESS.value)
 
 
 def main():
