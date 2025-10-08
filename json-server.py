@@ -20,7 +20,7 @@ class JSONServer(HandleRequests):
                 response_body = get_single_order(url["pk"])
                 return self.response(response_body, status.HTTP_200_SUCCESS.value)
 
-            response_body = get_all_orders()
+            response_body = get_all_orders(url)
             return self.response(response_body, status.HTTP_200_SUCCESS.value)
 
     def do_POST(self):

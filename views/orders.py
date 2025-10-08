@@ -8,7 +8,7 @@ import sqlite3
 import json
 
 
-def get_all_orders():
+def get_all_orders(url):
     """get list of all orders from db"""
     with sqlite3.connect("./kneeldiamonds.sqlite3") as conn:
         # set row factory to return as tuple and dictionary
@@ -17,59 +17,81 @@ def get_all_orders():
         db_cursor = conn.cursor()
         # write sql to get the orders
         # refactor so this is a fetch with expand
-        db_cursor.execute(
-            """
-                          SELECT
-                            o.id orderId,
-                            st.id styleId,
-                            st.style,
-                            st.price stylePrice,
-                            m.id metalId,
-                            m.metal,
-                            m.price metalPrice,
-                            si.id sizeId,
-                            si.carets,
-                            si.price sizePrice
-                          FROM Orders o
-                          JOIN Styles st
-                          ON st.id = o.style_id
-                          JOIN Metals m
-                          ON m.id = o.metal_id
-                          JOIN Sizes si
-                          ON si.id = o.size_id
-                          """
-        )
 
-        rows = db_cursor.fetchall()
-        order_data = []
-        for row in rows:
+        if "_expand" in url["query_params"]:
 
-            # create dicts for each table
-            metal = {
-                "id": row["metalId"],
-                "metal": row["metal"],
-                "price": row["metalPrice"],
-            }
+            db_cursor.execute(
+                """
+                            SELECT
+                                o.id orderId,
+                                o.metal_id,
+                                o.style_id,
+                                o.size_id,
+                                st.id styleId,
+                                st.style,
+                                st.price stylePrice,
+                                m.id metalId,
+                                m.metal,
+                                m.price metalPrice,
+                                si.id sizeId,
+                                si.carets,
+                                si.price sizePrice
+                            FROM Orders o
+                            JOIN Styles st
+                            ON st.id = o.style_id
+                            JOIN Metals m
+                            ON m.id = o.metal_id
+                            JOIN Sizes si
+                            ON si.id = o.size_id
+                            """
+            )
 
-            size = {
-                "id": row["sizeId"],
-                "carets": row["carets"],
-                "price": row["sizePrice"],
-            }
+            rows = db_cursor.fetchall()
+            order_data = []
+            for row in rows:
 
-            style = {
-                "id": row["styleId"],
-                "style": row["style"],
-                "price": row["stylePrice"],
-            }
-            order = {
-                "id": row["orderId"],
-                "metal": metal,
-                "size": size,
-                "style": style,
-            }
+                # create dicts for each table
+                metal = {
+                    "id": row["metalId"],
+                    "metal": row["metal"],
+                    "price": row["metalPrice"],
+                }
 
-            order_data.append(order)
+                size = {
+                    "id": row["sizeId"],
+                    "carets": row["carets"],
+                    "price": row["sizePrice"],
+                }
+
+                style = {
+                    "id": row["styleId"],
+                    "style": row["style"],
+                    "price": row["stylePrice"],
+                }
+                order = {
+                    "id": row["orderId"],
+                    "metalId": row["metal_id"],
+                    "sizeId": row["size_id"],
+                    "styleId": row["style_id"],
+                    "metal": metal,
+                    "size": size,
+                    "style": style,
+                }
+
+                order_data.append(order)
+        else:
+            db_cursor.execute(""" SELECT * FROM Orders """)
+            rows = db_cursor.fetchall()
+
+            order_data = []
+            for row in rows:
+                order = {
+                    "id": row["id"],
+                    "metalId": row["metal_id"],
+                    "sizeId": row["size_id"],
+                    "styleId": row["style_id"],
+                }
+                order_data.append(order)
 
         serialized_orders = json.dumps(order_data)
 
