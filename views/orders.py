@@ -16,6 +16,7 @@ def get_all_orders():
 
         db_cursor = conn.cursor()
         # write sql to get the orders
+        # refactor so this is a fetch with expand
         db_cursor.execute(
             """
                           SELECT
@@ -42,6 +43,7 @@ def get_all_orders():
         rows = db_cursor.fetchall()
         order_data = []
         for row in rows:
+
             # create dicts for each table
             metal = {
                 "id": row["metalId"],
@@ -79,7 +81,7 @@ def get_single_order(pk):
     with sqlite3.connect("./kneeldiamonds.sqlite3") as conn:
         conn.row_factory = sqlite3.Row
         db_cursor = conn.cursor()
-
+        # refactor so this is a fetch with expand
         db_cursor.execute(
             """
                         SELECT
@@ -133,3 +135,20 @@ def get_single_order(pk):
         serialized_orders = json.dumps(order)
 
     return serialized_orders
+
+
+def create_order(order_data):
+
+    with sqlite3.connect("./kneeldiamonds.sqlite3") as conn:
+        db_cursor = conn.cursor()
+        db_cursor.execute(
+            """
+            INSERT INTO Orders (metal_id, size_id, style_id)
+            VALUES(?,?,?)
+            """,
+            (order_data["metal_id"], order_data["size_id"], order_data["style_id"]),
+        )
+
+        rows_added = db_cursor.rowcount
+
+    return True if rows_added > 0 else False

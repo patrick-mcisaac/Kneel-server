@@ -1,8 +1,9 @@
 """Module to handle requests"""
 
 from http.server import HTTPServer
-from views import get_all_orders, get_single_order
+from views import get_all_orders, get_single_order, create_order
 from nss_handler import status, HandleRequests
+import json
 
 
 class JSONServer(HandleRequests):
@@ -17,8 +18,23 @@ class JSONServer(HandleRequests):
             if url["pk"] != 0:
                 response_body = get_single_order(url["pk"])
                 return self.response(response_body, status.HTTP_200_SUCCESS.value)
+
             response_body = get_all_orders()
             return self.response(response_body, status.HTTP_200_SUCCESS.value)
+
+    def do_POST(self):
+        """handle post requests"""
+
+        url = self.parse_url(self.path)
+
+        content_len = int(self.headers.get("content-length", 0))
+        request_body = self.rfile.read(content_len)
+        request_body = json.loads(request_body)
+
+        if url["requested_resource"] == "orders":
+            successfully_added = create_order(request_body)
+            if successfully_added:
+                return self.response("", status.HTTP_201_SUCCESS_CREATED.value)
 
 
 def main():
