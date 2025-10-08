@@ -1,10 +1,10 @@
 """Module to handle requests"""
 
 from http.server import HTTPServer
-from views import get_all_orders, get_single_order, create_order, delete_order
-from views import update_metal
-from nss_handler import status, HandleRequests
 import json
+from nss_handler import status, HandleRequests
+from views import Orders
+from views import Metals
 
 
 class JSONServer(HandleRequests):
@@ -17,10 +17,10 @@ class JSONServer(HandleRequests):
 
         if url["requested_resource"] == "orders":
             if url["pk"] != 0:
-                response_body = get_single_order(url["pk"])
+                response_body = Orders.get_single_order(url["pk"])
                 return self.response(response_body, status.HTTP_200_SUCCESS.value)
 
-            response_body = get_all_orders(url)
+            response_body = Orders.get_all_orders(url)
             return self.response(response_body, status.HTTP_200_SUCCESS.value)
 
     def do_POST(self):
@@ -33,7 +33,7 @@ class JSONServer(HandleRequests):
         request_body = json.loads(request_body)
 
         if url["requested_resource"] == "orders":
-            successfully_added = create_order(request_body)
+            successfully_added = Orders.create_order(request_body)
             if successfully_added:
                 return self.response("", status.HTTP_201_SUCCESS_CREATED.value)
 
@@ -42,7 +42,7 @@ class JSONServer(HandleRequests):
         url = self.parse_url(self.path)
 
         if url["requested_resource"] == "orders":
-            successfully_deleted = delete_order(url["pk"])
+            successfully_deleted = Orders.delete_order(url["pk"])
             if successfully_deleted:
                 return self.response("", status.HTTP_200_SUCCESS.value)
 
@@ -55,7 +55,7 @@ class JSONServer(HandleRequests):
         request_body = json.loads(request_body)
 
         if url["requested_resource"] == "metals":
-            successfully_updated = update_metal(url["pk"], request_body)
+            successfully_updated = Metals.update_metal(url["pk"], request_body)
             if successfully_updated:
                 return self.response("", status.HTTP_204_SUCCESS_NO_RESPONSE_BODY.value)
             else:
