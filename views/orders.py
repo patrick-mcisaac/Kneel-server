@@ -24,6 +24,7 @@ def get_all_orders(url):
                 """
                             SELECT
                                 o.id orderId,
+                                o.timestamp,
                                 o.metal_id,
                                 o.style_id,
                                 o.size_id,
@@ -70,6 +71,7 @@ def get_all_orders(url):
                 }
                 order = {
                     "id": row["orderId"],
+                    "timestamp": row["timestamp"],
                     "metalId": row["metal_id"],
                     "sizeId": row["size_id"],
                     "styleId": row["style_id"],
@@ -87,6 +89,7 @@ def get_all_orders(url):
             for row in rows:
                 order = {
                     "id": row["id"],
+                    "timestamp": row["timestamp"],
                     "metalId": row["metal_id"],
                     "sizeId": row["size_id"],
                     "styleId": row["style_id"],

@@ -38,6 +38,7 @@ CREATE TABLE `Styles`
 CREATE TABLE `Orders`
 (
     `id` INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    `timestamp` CURRENT_TIMESTAMP,
     `metal_id` INTEGER NOT NULL,
     `size_id` INTEGER NOT NULL,
     `style_id` INTEGER NOT NULL,
@@ -82,23 +83,23 @@ INSERT INTO `Styles` (style, price)
     VALUES ('Bracelet', 150);
 
 
-INSERT INTO `Orders` (metal_id, size_id, style_id)
-    VALUES (2, 1, 3);
+INSERT INTO `Orders` (timestamp, metal_id, size_id, style_id)
+    VALUES (CURRENT_TIMESTAMP, 2, 1, 3);
 
-INSERT INTO `Orders` (metal_id, size_id, style_id)
-    VALUES (1, 3, 2);
+INSERT INTO `Orders` (timestamp, metal_id, size_id, style_id)
+    VALUES (CURRENT_TIMESTAMP, 1, 3, 2);
 
-INSERT INTO `Orders` (metal_id, size_id, style_id)
-    VALUES (3, 4, 1);
+INSERT INTO `Orders` (timestamp, metal_id, size_id, style_id)
+    VALUES (CURRENT_TIMESTAMP, 3, 4, 1);
 
-INSERT INTO `Orders` (metal_id, size_id, style_id)
-    VALUES (2, 3, 1);
+INSERT INTO `Orders` (timestamp, metal_id, size_id, style_id)
+    VALUES (CURRENT_TIMESTAMP, 2, 3, 1);
 
-INSERT INTO `Orders` (metal_id, size_id, style_id)
-    VALUES (4, 4, 3);
+INSERT INTO `Orders` (timestamp, metal_id, size_id, style_id)
+    VALUES (CURRENT_TIMESTAMP, 4, 4, 3);
 
-INSERT INTO `Orders` (metal_id, size_id, style_id)
-    VALUES (2, 3, 3);
+INSERT INTO `Orders` (timestamp, metal_id, size_id, style_id)
+    VALUES (CURRENT_TIMESTAMP, 2, 3, 3);
 
-INSERT INTO `Orders` (metal_id, size_id, style_id)
-    VALUES (1, 1, 3);
+INSERT INTO `Orders` (timestamp, metal_id, size_id, style_id)
+    VALUES (CURRENT_TIMESTAMP, 1, 1, 3);
